@@ -1,0 +1,10 @@
+**/train.csv
+**/history.csv
+**/forecast.csv
+**/predictions.csv
+**/Wanxiang_PV_Student*/
+**/local_data/
+**/node_modules/
+*.log
+.env
+.env.*

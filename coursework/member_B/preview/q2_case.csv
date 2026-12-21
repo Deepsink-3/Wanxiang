@@ -1,0 +1,2 @@
+start,last_point,origin,scenario,sha256,lmd_totalirrad,prev_ghi,nwp_globalirrad,y_true,SeasonalNaive,SeasonalMean3,SeasonalMean7
+2019-05-12 04:15:00,2019-05-12 06:00:00,2019-05-11 17:30:00,CHANGED,d2bbc9f43c657d311df92b47b9d022679be9e47a8937dd7ab18d76e50cf47235,137.125,887.0,86.8825,0.829687625,3.824121,3.941455041666667,3.9286481249999996

@@ -1,8 +1,8 @@
 {
   "python": "3.10.11",
-  "public_seconds": 3.7,
+  "public_seconds": 3.94,
   "public": "SeasonalNaive validation nMAE = 2.4727%\nsolution validation nMAE = 1.8778%",
-  "mock_seconds": 4.07,
+  "mock_seconds": 4.2,
   "mock_cases": 36,
   "mock_points": 3456,
   "training_days_checked": 1074,

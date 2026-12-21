@@ -25,7 +25,6 @@ def inputs(df,h=None):
     rough=np.abs(np.diff(g,n=2)).sum(1,keepdims=True)/(peak+.01)
     smooth=gaussian_filter1d(g,2,axis=1)
     envelope=smooth/(avg(g)*96/(length+1)+.01)
-    scale=np.maximum(.06,.65*envelope+.35*g)
     cols=[g,g*(t-20)/10,g*g,g*avg(g),g*peak,g*rough]
     for k in (1,3,7):
         cols.extend([g*ha[:,-k:].mean(1),g*ha[:,-k:].mean((1,2))[:,None],g*hp[:,-k:].mean(1)])

@@ -20,27 +20,59 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def q2(path):
-    df = pd.read_csv(path, parse_dates=["forecast_origin", "time"])
-    models = MODELS + (["AutoLasso"] if "AutoLasso" in df else [])
-    values = ["y_true", *models, *WEATHER]
-    require(len(df) == 3072, "Expected 32 complete windows")
-    require(np.isfinite(df[values].to_numpy(dtype=float)).all(), "Missing or infinite values")
-    expected = pd.date_range("2019-05-11 17:45", periods=3072, freq="15min")
-    require(pd.DatetimeIndex(df.time).equals(expected), "Incorrect time grid or order")
-    require(np.array_equal(df.lead, np.tile(np.arange(1, 97), 32)), "Incorrect lead")
-    require((df.time - pd.to_timedelta(df.lead * 15, unit="min") ==
-             df.forecast_origin).all(), "Incorrect forecast_origin")
-    station = Path(__file__).resolve().parents[2] / "packages/energy-expert/dataset/PVOD/station00.csv"
-    raw = pd.read_csv(station, parse_dates=["date_time"]).drop_duplicates("date_time").set_index("date_time")
-    np.testing.assert_allclose(df[["y_true", *WEATHER]], raw.loc[expected, ["power", *WEATHER]])
-    lag = [raw.loc[expected - pd.Timedelta(days=k), "power"].to_numpy() for k in range(1, 8)]
-    np.testing.assert_allclose(df.SeasonalNaive, lag[0])
-    np.testing.assert_allclose(df.SeasonalMean7, np.mean(lag, axis=0))
-    for model in models:
-        e = df[model] - df.y_true
-        print(model, "MAE %.6f RMSE %.6f" % (e.abs().mean(), np.sqrt((e**2).mean())))
-    print("32 x 96 OK", hashlib.sha256(path.read_bytes()).hexdigest())
+KEY = ["site", "split", "forecast_origin", "target_time"]
+FIELDS = KEY + ["horizon", "model", "y_true", "y_pred"]
+START = {"validation": "2019-04-08 19:45", "test": "2019-05-11 17:45"}
+
+
+def station():
+    path = Path(__file__).resolve().parents[2] / "packages/energy-expert/dataset/PVOD/station00.csv"
+    return pd.read_csv(path, parse_dates=["date_time"]).drop_duplicates("date_time").set_index("date_time")
+
+
+def validate(pred, weather):
+    for frame, fields in [(pred, FIELDS), (weather, KEY + WEATHER)]:
+        require(not frame[fields].isna().any().any(), "Null fields")
+        require(frame.site.eq("station00").all(), "Unexpected site")
+    require(not pred.duplicated(KEY + ["model"]).any(), "Duplicate prediction")
+    require(not weather.duplicated(KEY).any(), "Duplicate weather")
+    require(np.isfinite(pred[["y_true", "y_pred"]].to_numpy(dtype=float)).all(), "Nonfinite power")
+    require(np.isfinite(weather[WEATHER].to_numpy(dtype=float)).all(), "Nonfinite weather")
+    require(set(pred.split) == set(START), "Expected validation and test")
+    require(pred.model.str.strip().ne("").all(), "Empty model name")
+    models = set(pred.model)
+    require(set(MODELS) <= models, "Missing reference models")
+    pairs = pred[KEY].drop_duplicates().merge(weather[KEY], on=KEY, how="outer", indicator=True)
+    require(pairs._merge.eq("both").all(), "Mismatched weather keys")
+    raw = station()
+    for split, start in START.items():
+        grid = pd.date_range(start, periods=3072, freq="15min")
+        data = pred[pred.split == split]
+        require(set(data.model) == models, "Different model sets")
+        for model, rows in data.groupby("model"):
+            rows = rows.sort_values("target_time")
+            require(pd.DatetimeIndex(rows.target_time).equals(grid), "Incorrect grid")
+            require(np.array_equal(rows.horizon, np.tile(np.arange(1, 97), 32)), "Incorrect horizon")
+            origin = rows.target_time - pd.to_timedelta(rows.horizon * 15, unit="min")
+            require(origin.equals(rows.forecast_origin), "Incorrect origin")
+            np.testing.assert_allclose(rows.y_true, raw.loc[grid, "power"], rtol=0, atol=1e-10)
+            if model in ("SeasonalNaive", "SeasonalMean7"):
+                days = 1 if model == "SeasonalNaive" else 7
+                lag = [raw.loc[grid - pd.Timedelta(days=k), "power"] for k in range(1, days+1)]
+                np.testing.assert_allclose(rows.y_pred, np.mean(lag, axis=0), atol=1e-10)
+            e = rows.y_pred - rows.y_true
+            print(split, model, "MAE %.6f RMSE %.6f" % (e.abs().mean(), np.sqrt((e**2).mean())))
+        met = weather[weather.split == split].sort_values("target_time")
+        np.testing.assert_allclose(met[WEATHER], raw.loc[grid, WEATHER], rtol=0, atol=1e-10)
+
+
+def q2(folder):
+    tables = []
+    for name in ("predictions.csv", "weather.csv"):
+        path = folder / name
+        print(name, hashlib.sha256(path.read_bytes()).hexdigest())
+        tables.append(pd.read_csv(path, parse_dates=KEY[2:], date_format="%Y-%m-%d %H:%M:%S"))
+    validate(*tables)
 
 
 def load_module(name, file):
@@ -88,12 +120,12 @@ def q3(folder, candidate):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     cmds = parser.add_subparsers(dest="task", required=True)
-    cmds.add_parser("q2").add_argument("csv", type=Path)
+    cmds.add_parser("q2").add_argument("folder", type=Path)
     check = cmds.add_parser("q3")
     check.add_argument("folder", type=Path)
     check.add_argument("candidate", type=Path)
     args = parser.parse_args()
     if args.task == "q2":
-        q2(args.csv)
+        q2(args.folder)
     else:
         q3(args.folder, args.candidate)

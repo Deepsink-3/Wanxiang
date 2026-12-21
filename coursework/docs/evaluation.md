@@ -11,4 +11,4 @@ B 输出 q2_comparison/results/q2_metrics.csv，每行唯一键为 site,split,sc
 - 官方本地验证固定用 2025-01-01 至 11-29 拟合，三站分别预测 12 月 7、15、23、31 日。共 12 个样本、1,152 点。原版两条基线实测为 2.4727% 和 1.8383%。这些是本地结果。
 - 额外滚动验证建议用 2025 年 4、6、8、10 月各月的 8、16、24 日。每月初重新拟合一次，训练仅含该月之前的信息，历史取每个预测日前 7 天。三站同日，总共 36 个样本。用这一组做调参与消融，另报官方验证，禁止把两者混算。随机算法统一种子 42。
 - 评分按站计算全部点的平均绝对误差除以装机容量再乘 100，三站等权，含夜间。当前官方各站点数相同，逐点按容量归一化后直接取均值等价。nMAE 列存百分数数值，如 1.8383。
-- B、C 分别在 q3_research/results/statistical/ 和 q3_research/results/machine_learning/ 下的 q3_cases.csv 写 split,model,site,forecast_date,n_points,nmae_pct。split 为 official 或 rolling，每行一个站日，日期 YYYY-MM-DD，n_points 为 96。前四列联合唯一。汇总前逐模型核对站日集合，缺样时停止比较。C 已有 daily.csv 可按以下关系转换后交接，保留原表。fold1 至 fold4 分别对应 4、6、8、10 月，映射为 rolling，december 映射为 official。date 对应 forecast_date，核实每个站日有 96 点后填入 n_points。C 记录参数、消融、环境和最终选择依据，B 核对同样本结果。
+- B、C 分别在 q3_research/statistical/results/ 和 q3_research/machine_learning/results/ 下的 q3_cases.csv 写 split,model,site,forecast_date,n_points,nmae_pct。split 为 official 或 rolling，每行一个站日，日期 YYYY-MM-DD，n_points 为 96。前四列联合唯一。汇总前逐模型核对站日集合，缺样时停止比较。C 的 736881b 已按此格式提供 4 个模型各 48 行。扩展验证的 774 个站日单独报告，不混入共同切分。C 记录参数、消融、环境和最终选择依据，B 核对同样本结果。

@@ -1,4 +1,4 @@
-# 数据与程序接口 v2
+# 数据与程序接口（第二题 v2，第三题兼容 v1）
 
 路径相对 coursework/。新增可选字段须保持原字段含义。变更键、单位、切分或必填字段需升级接口版本并由使用方复核。
 
@@ -27,7 +27,7 @@ A 交付 q2_comparison/results/ 下两个 UTF-8 CSV，带表头、不写索引�
 
 ## B ↔ C · 第三题
 
-B 提交 q3_research/statistical/solution_statistical.py，C 提交 q3_research/machine_learning/tune5/candidate/solution.py。均导出 fit(train) 和 predict(models, history, forecast)。以课程原版 run.py 和学生包 README 为准。学生包原件保存在仓库旁的 Wanxiang_PV_Student/，不要覆盖原版 solution.py。
+B 提交 q3_research/statistical/solution_statistical.py，C 提交 q3_research/machine_learning/state_study/submission/solution.py。均导出 fit(train) 和 predict(models, history, forecast)。以课程原版 run.py 和学生包 README 为准。学生包原件保存在仓库旁的 Wanxiang_PV_Student/，不要覆盖原版 solution.py。
 
 | 输入输出 | 约定 |
 |---|---|
@@ -39,7 +39,7 @@ B 提交 q3_research/statistical/solution_statistical.py，C 提交 q3_research/
 ~~~bash
 python shared/check.py q3 ../../Wanxiang_PV_Student ../../Wanxiang_PV_Student/solution.py
 python shared/check.py q3 ../../Wanxiang_PV_Student q3_research/statistical/solution_statistical.py
-python shared/check.py q3 ../../Wanxiang_PV_Student q3_research/machine_learning/tune5/candidate/solution.py
+python shared/check.py q3 ../../Wanxiang_PV_Student q3_research/machine_learning/state_study/submission/solution.py
 ~~~
 
 检查器执行指定的可信代码，核对原版 run.py 的字节指纹和日历，调用官方 replay 并交换样本顺序重复预测。这只能发现部分状态依赖，还要审阅特征生成、拟合边界和文件读取。最终在独立目录放好原始 run.py、最终 solution.py、依赖模块和本地 train.csv，直接执行 python run.py。复制 run.py 时保持原始换行符。

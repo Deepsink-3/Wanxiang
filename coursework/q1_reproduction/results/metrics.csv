@@ -1,0 +1,5 @@
+split,model,windows,points,mae,rmse,validation_rank
+validation,SeasonalNaive,32,3072,0.5081668698,1.0318541201,2
+validation,AutoRidge,32,3072,0.4992903167,0.9613810578,1
+test,SeasonalNaive,32,3072,0.3727191794,0.7758175317,2
+test,AutoRidge,32,3072,0.3503584937,0.6972648204,1

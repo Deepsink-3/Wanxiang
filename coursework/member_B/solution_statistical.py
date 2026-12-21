@@ -1,4 +1,4 @@
-"""按站拟合带历史误差项的稳健回归。预测只读取当次传参。"""
+"""按站拟合带历史辐照度项的稳健回归。预测只读取当次传参。"""
 import numpy as np
 
 
@@ -6,7 +6,7 @@ def matrix(frame, col):
     return frame[col].to_numpy(dtype=float).reshape(-1, 96)
 
 
-def features(f, history=None, days=7):
+def features(f, history=None, days=7, level_history=False):
     g = matrix(f, "nwp_ghi") / 1000
     t = matrix(f, "nwp_temp")
     if history is None:
@@ -23,9 +23,11 @@ def features(f, history=None, days=7):
             g*(n-48)/12, smooth, sun, sun*level, sun*level**2, sun*rough]
     if days:
         z = f if history is None else history
-        e = (matrix(z,"lmd_ghi") - matrix(z,"nwp_ghi"))/1000
+        e = matrix(z,"lmd_ghi") / 1000
+        if not level_history:
+            e = e - matrix(z,"nwp_ghi") / 1000
         if history is None:
-            # 第 d 行标签只用 d-7 至 d-1 日的误差。
+            # 第 d 行标签只用 d-7 至 d-1 日的历史。
             windows = np.lib.stride_tricks.sliding_window_view(e, 7, axis=0)[:-1]
         else:
             windows = e.T[None, :, :]
@@ -36,11 +38,11 @@ def features(f, history=None, days=7):
     return np.stack(cols, axis=-1), pos
 
 
-def train_model(train, days):
+def train_model(train, days, level_history=False):
     models = {}
     for site, d in train.groupby("site"):
         d = d.sort_values("time")
-        x, mask = features(d, days=days)
+        x, mask = features(d, days=days, level_history=level_history)
         y = (matrix(d,"power_mw") / matrix(d,"capacity_mw"))[7:][mask]
         x = x[mask]
         # 固定岭惩罚，以迭代重加权降低异常日的影响。
@@ -49,16 +51,16 @@ def train_model(train, days):
             xt = x.T * weights
             coef = np.linalg.solve(xt @ x + .05*np.eye(x.shape[1]), xt @ y)
             weights = .035 / np.maximum(.035, np.abs(y - x @ coef))
-        models[site] = (coef, days)
+        models[site] = (coef, days, level_history)
     return models
 
 
 def fit(train):
-    return train_model(train, 7)
+    return train_model(train, 7, level_history=True)
 
 
 def predict(models, history, forecast):
-    coef, days = models[forecast.site.iloc[0]]
-    x, mask = features(forecast, history, days)
+    coef, days, level_history = models[forecast.site.iloc[0]]
+    x, mask = features(forecast, history, days, level_history)
     ratio = np.where(mask[0], np.clip(x[0] @ coef, 0, 1), 0)
     return forecast.capacity_mw.to_numpy() * ratio

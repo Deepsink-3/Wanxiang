@@ -27,7 +27,8 @@ def evaluate(data, ridge, extra):
         models = {"Ridge": (ridge.predict, ridge.fit(train.copy())),
                   "B0": (b.predict,b.train_model(train,0)),
                   "B1": (b.predict,b.train_model(train,1)),
-                  "B7": (b.predict,b.fit(train))}
+                  "B7": (b.predict,b.train_model(train,7)),
+                  "Level7": (b.predict,b.fit(train))}
         for name, mod in extra.items():
             models[name] = mod.predict, mod.fit(train.copy())
         for site, sub in data.groupby("site"):

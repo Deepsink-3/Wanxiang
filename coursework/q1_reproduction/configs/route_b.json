@@ -1,0 +1,5 @@
+{
+  "models": ["SeasonalNaive", "AutoRidge"],
+  "h": 96, "step": 96, "season-length": 96,
+  "context": 672, "num-samples": 3, "top-k": 2, "plot-seed": 42
+}

@@ -1,0 +1,5 @@
+points_*.csv
+failure.csv
+success.csv
+__pycache__/
+regression.csv

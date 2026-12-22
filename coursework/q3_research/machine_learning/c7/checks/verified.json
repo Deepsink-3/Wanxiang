@@ -1,0 +1,18 @@
+{
+  "python": "3.10.11",
+  "public_seconds": 5.47,
+  "public": "SeasonalNaive validation nMAE = 2.4727%\nsolution validation nMAE = 1.8340%",
+  "mock_seconds": 6.54,
+  "mock_cases": 36,
+  "mock_points": 3456,
+  "training_days_checked": 1074,
+  "reverse_order": true,
+  "model_unchanged": true,
+  "edge_inputs": [
+    0,
+    1,
+    200,
+    1100
+  ],
+  "passed": true
+}

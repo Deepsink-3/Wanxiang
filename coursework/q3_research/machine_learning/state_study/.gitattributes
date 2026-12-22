@@ -1,0 +1,4 @@
+submission/run.py -text
+submission/solution.py text eol=lf
+submission/README.md text eol=lf
+submission/requirements.txt text eol=lf

@@ -18,4 +18,4 @@ python shared/check.py q2 q2_comparison/results
 python q2_comparison/analysis/q2.py q2_comparison/results
 ~~~
 
-程序分段生成 results/q2_metrics.csv、q2_windows.csv、q2_case.csv 和 figures/ 下的图。案例表记录输入哈希值。不同于无参预分析，正式案例按昨日同期、AutoRidge、七日均值确定。更新报告和第 4、5 页时同时替换数字、图和案例。
+程序分段生成 results/q2_metrics.csv、q2_windows.csv、q2_case.csv、q2_window_metrics.csv 和 figures/ 下的图。案例表记录输入哈希值，逐窗误差表供均值与中位数的 MAE、MSE 对照。正式案例使用交接表中的所有模型共同选段，本次为昨日同期、AutoRidge、七日均值及七日中位数。报告与第 4、5 页使用正式结果。

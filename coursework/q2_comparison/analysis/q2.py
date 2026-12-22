@@ -84,7 +84,7 @@ def metrics(df, models):
 
 
 def worst(df, models):
-    loss = df[models[:3]].sub(df.y_true, axis=0).abs().mean(axis=1)
+    loss = df[models].sub(df.y_true, axis=0).abs().mean(axis=1)
     rolling = loss.groupby(df.forecast_origin).transform(lambda s: s.rolling(8).mean())
     i = int(rolling.idxmax())
     return df.iloc[i-7:i+1]
@@ -163,6 +163,16 @@ def main():
         figs = (HERE.parent/"figures" if folder else out)/split
         figs.mkdir(exist_ok=True,parents=True)
         draw(*args_plot,figs)
+    if folder:
+        detail = []
+        for split, (df, models, _, _) in plots.items():
+            for model in models:
+                e = df[model] - df.y_true
+                points = df[["forecast_origin", "scenario"]].assign(ae=e.abs(), se=e**2)
+                by_window = points.groupby(["forecast_origin", "scenario"], as_index=False).agg(
+                    n_points=("ae", "size"), mae=("ae", "mean"), mse=("se", "mean"))
+                detail.append(by_window.assign(site="station00", split=split, model=model))
+        pd.concat(detail, ignore_index=True).to_csv(out/"q2_window_metrics.csv", index=False)
     print(tables[0].to_string(index=False))
 
 

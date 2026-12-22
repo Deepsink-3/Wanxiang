@@ -6,6 +6,15 @@ import q2
 
 
 class TestScenarios(unittest.TestCase):
+    def test_worst_uses_all_models(self):
+        # Fourth model alone makes the second window the worst.
+        d = pd.DataFrame({"forecast_origin": [1]*8+[2]*8,
+                          "y_true": [0]*16, "a": [1]*8+[0]*8,
+                          "b": [1]*8+[0]*8, "c": [1]*8+[0]*8,
+                          "d": [0]*8+[8]*8})
+        case = q2.worst(d, ["a", "b", "c", "d"])
+        self.assertEqual(case.forecast_origin.tolist(), [2]*8)
+
     def test_hand(self):
         d = pd.DataFrame(dict(forecast_origin=[1,1,2,2], scenario=["STABLE"]*4,
                               y_true=[0,0,0,0], m=[3,-4,0,0]))
@@ -32,12 +41,15 @@ class TestScenarios(unittest.TestCase):
             frame["site"], frame["split"] = "station00", split
             weather.append(frame[q2.KEY+q2.WEATHER])
             frame["AutoRidge"] = frame.y_true+2  # 接口测试专用，绝不进入报告
-            parts.append(frame.melt(id_vars=q2.KEY+["horizon","y_true"],value_vars=q2.REQUIRED,
+            frame["SeasonalMedian7"] = np.median(
+                [raw.loc[pd.DatetimeIndex(frame.target_time)-pd.Timedelta(days=k),"power"]
+                 for k in range(1,8)], axis=0)
+            parts.append(frame.melt(id_vars=q2.KEY+["horizon","y_true"],value_vars=q2.REQUIRED+["SeasonalMedian7"],
                                     var_name="model",value_name="y_pred"))
         pred,met = [pd.concat(x,ignore_index=True) for x in (parts,weather)]
         joined = q2.join_tables(pred,met)
         table = q2.analyze(raw,joined)[0][0]
-        self.assertEqual(len(table),18)
+        self.assertEqual(len(table),24)
         self.assertTrue(np.allclose(table[table.model=="AutoRidge"].mae,2))
         with self.assertRaises(ValueError):
             q2.join_tables(pred,met.iloc[1:])
@@ -52,7 +64,7 @@ class TestScenarios(unittest.TestCase):
                 folder = Path(tmp)
                 met.to_csv(folder/"weather.csv", index=False)
                 pred.to_csv(folder/"predictions.csv", index=False)
-                self.assertEqual(len(q2.read_tables(folder)),18432)
+                self.assertEqual(len(q2.read_tables(folder)),24576)
                 pred.iloc[1:].to_csv(folder/"predictions.csv", index=False)
                 with self.assertRaises(ValueError):
                     q2.read_tables(folder)

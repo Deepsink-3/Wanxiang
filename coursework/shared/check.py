@@ -56,10 +56,11 @@ def validate(pred, weather):
             origin = rows.target_time - pd.to_timedelta(rows.horizon * 15, unit="min")
             require(origin.equals(rows.forecast_origin), "Incorrect origin")
             np.testing.assert_allclose(rows.y_true, raw.loc[grid, "power"], rtol=0, atol=1e-10)
-            if model in ("SeasonalNaive", "SeasonalMean7"):
+            if model in ("SeasonalNaive", "SeasonalMean7", "SeasonalMedian7"):
                 days = 1 if model == "SeasonalNaive" else 7
                 lag = [raw.loc[grid - pd.Timedelta(days=k), "power"] for k in range(1, days+1)]
-                np.testing.assert_allclose(rows.y_pred, np.mean(lag, axis=0), atol=1e-10)
+                estimator = np.median if model == "SeasonalMedian7" else np.mean
+                np.testing.assert_allclose(rows.y_pred, estimator(lag, axis=0), atol=1e-10)
             e = rows.y_pred - rows.y_true
             print(split, model, "MAE %.6f RMSE %.6f" % (e.abs().mean(), np.sqrt((e**2).mean())))
         met = weather[weather.split == split].sort_values("target_time")

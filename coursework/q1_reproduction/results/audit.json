@@ -1,0 +1,39 @@
+{
+  "python": "3.10.14",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "mlforecast": "1.0.2",
+    "statsforecast": "2.0.2",
+    "scikit-learn": "1.7.2",
+    "optuna": "4.5.0"
+  },
+  "station_sha256_lf": "ac602fa88900b2e861864487434330d4ec0df45e86058320afdaa82028504e9a",
+  "raw_rows": 28896,
+  "continuous_rows": 15802,
+  "bounds": {
+    "train_end": "2019-04-08T19:30:00",
+    "validation_start": "2019-04-08T19:45:00",
+    "validation_end": "2019-05-11T17:30:00",
+    "test_start": "2019-05-11T17:45:00",
+    "test_end": "2019-06-13T15:45:00"
+  },
+  "split_counts": [
+    9481,
+    3160,
+    3161
+  ],
+  "unused_tail": [
+    88,
+    89
+  ],
+  "selected": "AutoRidge",
+  "inner_windows": 91,
+  "inner_mae": 0.21366987683227465,
+  "ridge": {
+    "fit_intercept": false,
+    "alpha": 4.562047171833269
+  },
+  "tuning_origin": "2019-04-08T19:30:00",
+  "ridge_wins": 18
+}

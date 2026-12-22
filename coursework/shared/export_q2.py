@@ -9,11 +9,11 @@ from check import FIELDS, KEY, MODELS, WEATHER, station, validate
 
 def export(source, output):
     parts = []
-    for name, models in [("q2", MODELS[:2] + ["AutoLasso"]), ("mean7", MODELS[2:])]:
+    for name, models in [("q2", MODELS[:2] + ["AutoLasso"]), ("mean7", MODELS[2:] + ["SeasonalMedian7"])]:
         folder = source / name
         for model in models:
             path = folder / f"validation_{model}.csv"
-            if model == "AutoLasso" and not path.exists():
+            if model not in MODELS and not path.exists():
                 continue
             parts.append(pd.read_csv(path).assign(split="validation"))
         tests = pd.read_csv(folder / "test_comparison_forecasts.csv")

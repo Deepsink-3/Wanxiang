@@ -1,6 +1,8 @@
 # 第三题 · 成员 C 的次日光伏预测
 
-**主候选**为 [state_study/submission](state_study/submission/)，即单个 LightGBM 集成的 relative。在两个提交候选中结构最简，774 场站日 nMAE 为 2.6532%，11 个月中有 8 个月低于原 C7。**备选**为 [c7/submission](c7/submission/) 的 low_ridge，扩展验证为 2.6587%，官方 12 月为 1.8340%。主候选的选择考虑复杂度和跨月表现，尚待与成员 B 同样本比较。[报告分稿](../../report/q3_ml_C.md)
+**小组最终选用 [H3_R10](../../submission/)**。成员 A 在 relative 上缩短历史窗口并混合 10% Ridge。[同窗对照](../robustness/results/comparison.csv)覆盖成员 B 的 Level7 与成员 C 的两种候选。详见[第三题报告](../../report/q3_ml_C.md)。
+
+成员 C 的单模型 [relative](state_study/submission/) 在 774 场站日的 nMAE 为 2.6532%，11 个月中有 8 个月低于原 [C7 low_ridge](c7/submission/)（扩展验证 2.6587%，公开 12 月 1.8340%）。两份实验包保留用于复现。
 
 ## 交接给成员 B
 

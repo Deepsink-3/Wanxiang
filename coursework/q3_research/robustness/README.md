@@ -1,6 +1,6 @@
 # 第三题 · 候选模型的稳健性复核
 
-成员 A 复用 B 的 [Level7](../statistical/solution_statistical.py)、C 的 [low_ridge](../machine_learning/c7/submission/solution.py) 和 [relative](../machine_learning/state_study/submission/solution.py)，与学生包原版 Ridge 同窗回放。独立候选 [H3_R10](candidate/solution.py) 基于 C 的 relative，去掉 7 日特征，保留 1、3 日特征，按 90% 与原版 Ridge 的 10% 加权。最终提交版本由小组另行确定。
+成员 A 复用 B 的 [Level7](../statistical/solution_statistical.py)、C 的 [low_ridge](../machine_learning/c7/submission/solution.py) 和 [relative](../machine_learning/state_study/submission/solution.py)，与学生包原版 Ridge 同窗回放。独立候选 [H3_R10](candidate/solution.py) 基于 C 的 relative，去掉 7 日特征，保留 1、3 日特征，按 90% 与原版 Ridge 的 10% 加权。小组最终选用 [H3_R10 离线包](../../submission/)。
 
 ## 复跑
 

@@ -1,3 +1,5 @@
+本组的随机过程期末作业请见 [`coursework/submission`](coursework/submission/)。
+
 [中文](README.md) | [English](README.en.md)
 
 <div align="center">
